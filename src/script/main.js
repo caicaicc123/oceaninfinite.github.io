@@ -1,6 +1,6 @@
-﻿// ========== Theme Management ==========
+// ========== Theme Management ==========
 (function() {
-  const saved = localStorage.getItem('theme');
+  var saved = localStorage.getItem('theme');
   if (saved === 'light' || saved === 'dark') {
     document.documentElement.setAttribute('data-theme', saved);
   } else {
@@ -9,16 +9,15 @@
 })();
 
 function toggleTheme() {
-  const root = document.documentElement;
-  const current = root.getAttribute('data-theme');
-  let next;
+  var root = document.documentElement;
+  var current = root.getAttribute('data-theme');
+  var next;
   if (current === 'light') {
     next = 'dark';
   } else if (current === 'dark') {
     next = 'auto';
   } else {
-    // Check what auto resolves to and flip
-    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     next = isDark ? 'light' : 'dark';
   }
   root.setAttribute('data-theme', next);
@@ -32,111 +31,172 @@ function showModal(id) {
   document.getElementById(id).classList.add('show');
 }
 function closeModal() {
-  document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show'));
+  document.querySelectorAll('.modal.show').forEach(function(m) { m.classList.remove('show'); });
   document.getElementById('overlay').classList.remove('show');
 }
 
-// ========== Alert Modal ==========
 function showAlert(message, url, appUrl) {
-  const modal = document.getElementById('globalModal');
+  var modal = document.getElementById('globalModal');
   document.getElementById('modalMessage').textContent = message;
-  const actions = document.getElementById('modalActions');
+  var actions = document.getElementById('modalActions');
   actions.innerHTML = '';
-  
+
   if (appUrl) {
-    // Try app scheme first
-    const appBtn = document.createElement('button');
-    appBtn.className = 'confirm';
-    appBtn.textContent = '打开 App';
-    appBtn.onclick = function() { window.open(appUrl, '_self'); closeModal(); };
-    actions.appendChild(appBtn);
+    var ab = document.createElement('button');
+    ab.className = 'confirm';
+    ab.textContent = '打开 App';
+    ab.onclick = function() { window.open(appUrl, '_self'); closeModal(); };
+    actions.appendChild(ab);
   }
-  
-  const webBtn = document.createElement('button');
-  webBtn.className = 'confirm';
-  webBtn.textContent = '在浏览器打开';
-  webBtn.onclick = function() { window.open(url, '_blank'); closeModal(); };
-  actions.appendChild(webBtn);
-  
-  const cancelBtn = document.createElement('button');
-  cancelBtn.className = 'cancel';
-  cancelBtn.textContent = '取消';
-  cancelBtn.onclick = closeModal;
-  actions.appendChild(cancelBtn);
-  
+
+  var wb = document.createElement('button');
+  wb.className = 'confirm';
+  wb.textContent = '在浏览器打开';
+  wb.onclick = function() { window.open(url, '_blank'); closeModal(); };
+  actions.appendChild(wb);
+
+  var cb = document.createElement('button');
+  cb.className = 'cancel';
+  cb.textContent = '取消';
+  cb.onclick = closeModal;
+  actions.appendChild(cb);
+
   showModal('globalModal');
 }
 
-// ========== Email Modal ==========
-function showEmailModal() {
-  showModal('emailModal');
-}
+function showEmailModal() { showModal('emailModal'); }
+function showWechatModal() { showModal('wechatModal'); }
 
 function copyEmail(email) {
-  navigator.clipboard.writeText(email).then(() => {
+  navigator.clipboard.writeText(email).then(function() {
     showToast('已复制: ' + email);
     closeModal();
-  }).catch(() => {
+  }).catch(function() {
     showToast('复制失败，请手动复制');
   });
 }
 
-// ========== Wechat Modal ==========
-function showWechatModal() {
-  showModal('wechatModal');
-}
-
 // ========== Toast ==========
 function showToast(msg) {
-  const toast = document.getElementById('toast');
+  var toast = document.getElementById('toast');
   toast.textContent = msg;
   toast.className = 'toast show';
-  setTimeout(() => toast.classList.add('done'), 100);
-  setTimeout(() => {
-    toast.classList.remove('show', 'done');
-  }, 2200);
+  setTimeout(function() { toast.classList.add('done'); }, 100);
+  setTimeout(function() { toast.classList.remove('show', 'done'); }, 2200);
 }
 
-// ========== Intersection Observer for Animations ==========
-function observeCards() {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        // Stagger delay for contact cards
-        const cards = entry.target.closest('.contact-wrapper, .featured-grid');
-        if (cards) {
-          const allCards = cards.querySelectorAll('.contact-card');
-          allCards.forEach((card, i) => {
-            card.style.transitionDelay = (i * 0.08) + 's';
-          });
-        }
-      }
-    });
-  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-
-  document.querySelectorAll('.contact-card').forEach(card => observer.observe(card));
+// ========== SPA Router ==========
+function getRoute() {
+  var hash = window.location.hash || '#home';
+  if (hash.indexOf('#post/') === 0) return { page: 'post', id: parseInt(hash.split('/')[1]) || 0 };
+  return { page: hash.replace('#', '') || 'home' };
 }
 
-// Observe h2 elements for animation
-function observeHeadings() {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-      }
-    });
-  }, { threshold: 0.5 });
-  document.querySelectorAll('h2').forEach(h => observer.observe(h));
+function navigateTo(hash) {
+  window.location.hash = hash;
+}
+
+function renderPage() {
+  var route = getRoute();
+  var page = route.page;
+
+  // Hide all sections
+  document.querySelectorAll('.page-section').forEach(function(s) { s.style.display = 'none'; });
+
+  // Reset intro animations for home
+  if (page === 'home') {
+    document.getElementById('section-home').style.display = '';
+    window.scrollTo({ top: 0 });
+    // Re-trigger nav scroll observer
+    setTimeout(resetScrollSections, 300);
+  } else {
+    var target = document.getElementById('section-' + page);
+    if (target) target.style.display = '';
+    window.scrollTo({ top: 0 });
+  }
+
+  // Render blog list
+  if (page === 'blog') {
+    renderBlogList();
+  }
+
+  // Render post
+  if (page === 'post') {
+    renderBlogPost(route.id);
+  }
+
+  // Update active nav
+  updateActiveNav(page);
+}
+
+function updateActiveNav(page) {
+  document.querySelectorAll('.bottom-nav .nav-item').forEach(function(n) {
+    n.classList.remove('active');
+  });
+  var active = document.querySelector('.bottom-nav .nav-item[data-page="' + (page === 'post' ? 'blog' : page) + '"]');
+  if (active) active.classList.add('active');
+}
+
+// ========== Blog Rendering ==========
+function renderBlogList() {
+  var list = document.getElementById('blogList');
+  if (!list) return;
+  list.innerHTML = '';
+
+  if (typeof posts === 'undefined') {
+    list.innerHTML = '<p style="color:var(--word-color);opacity:0.5;">加载中...</p>';
+    setTimeout(renderBlogList, 100);
+    return;
+  }
+
+  posts.forEach(function(post, i) {
+    var card = document.createElement('a');
+    card.className = 'contact-card blog-card';
+    card.href = '#post/' + i;
+    card.innerHTML =
+      '<div class="text" style="flex:1;">' +
+      '<div class="blog-date">' + post.date + '</div>' +
+      '<div class="label blog-title">' + post.title + '</div>' +
+      '<div class="blog-excerpt">' + post.excerpt + '</div>' +
+      '<div class="blog-tags">' + post.tags.map(function(t) { return '<span class="blog-tag">#' + t + '</span>'; }).join(' ') + '</div>' +
+      '</div>' +
+      '<div class="blog-arrow">&rarr;</div>';
+    list.appendChild(card);
+  });
+
+  // Trigger animation
+  setTimeout(function() {
+    document.querySelectorAll('#section-blog .contact-card').forEach(function(c) { c.classList.add('visible'); });
+  }, 100);
+}
+
+function renderBlogPost(id) {
+  var content = document.getElementById('postContent');
+  if (!content) return;
+
+  if (typeof posts === 'undefined' || !posts[id]) {
+    content.innerHTML = '<p style="text-align:center;padding:100px 0;">文章不存在 &#128546;<br><a href="#blog" class="spa-link">返回博客</a></p>';
+    return;
+  }
+
+  var post = posts[id];
+  document.title = post.title + ' - 博客';
+  content.innerHTML =
+    '<h1 class="post-title">' + post.title + '</h1>' +
+    '<div class="post-meta">' +
+    '<span>' + post.date + '</span>' +
+    '<span class="post-tags-inline">' + post.tags.map(function(t) { return '<span class="blog-tag">#' + t + '</span>'; }).join(' ') + '</span>' +
+    '</div>' +
+    '<div class="post-body">' + post.content + '</div>';
 }
 
 // ========== Navigation ==========
 function initNav() {
-  // Hide nav on scroll down, show on scroll up
-  let lastScroll = 0;
-  const nav = document.getElementById('bottomNav');
-  window.addEventListener('scroll', () => {
-    const current = window.scrollY;
+  // Hide nav on scroll down
+  var lastScroll = 0;
+  var nav = document.getElementById('bottomNav');
+  window.addEventListener('scroll', function() {
+    var current = window.scrollY;
     if (current > lastScroll && current > 200) {
       nav.classList.add('nav-hidden');
     } else {
@@ -145,44 +205,61 @@ function initNav() {
     lastScroll = current;
   });
 
-  // Nav item click - only intercept same-page nav, let cross-page links work
-  document.querySelectorAll('.nav-item[data-page]').forEach(item => {
-    item.addEventListener('click', function(e) {
-      const href = this.getAttribute('href');
-      const isCrossPage = href && (href.includes('.html') || href.includes('#') && !document.querySelector(href.split('#')[1]));
-      if (isCrossPage) return; // let browser handle cross-page links
-      
+  // Hash change listener
+  window.addEventListener('hashchange', renderPage);
+
+  // SPA link clicks
+  document.addEventListener('click', function(e) {
+    var link = e.target.closest('.spa-link');
+    if (link) {
       e.preventDefault();
-      document.querySelectorAll('.nav-item[data-page]').forEach(n => n.classList.remove('active'));
-      this.classList.add('active');
-      const page = this.dataset.page;
-      if (page === 'home') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (page === 'blog') {
-        showToast('博客页面即将上线');
-      } else if (page === 'about') {
-        const target = document.querySelector('#about-card');
-        if (target) target.scrollIntoView({ behavior: 'smooth' });
-        else window.location.href = 'index.html#about';
+      var href = link.getAttribute('href');
+      if (href) navigateTo(href);
+    }
+  });
+
+  // Initial render
+  renderPage();
+}
+
+// ========== Intersection Observer ==========
+function observeCards() {
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
       }
     });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.contact-card').forEach(function(card) { observer.observe(card); });
+}
+
+function observeHeadings() {
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('h2').forEach(function(h) { observer.observe(h); });
+}
+
+function resetScrollSections() {
+  document.querySelectorAll('.scroll-section .contact-card').forEach(function(c) {
+    c.classList.remove('visible');
   });
+  document.querySelectorAll('.scroll-section h2').forEach(function(h) {
+    h.classList.remove('visible');
+  });
+  observeCards();
+  observeHeadings();
 }
 
 // ========== Init ==========
-document.addEventListener('DOMContentLoaded', () => {
-  // Fade in body
+document.addEventListener('DOMContentLoaded', function() {
   document.body.style.opacity = '1';
-  
+  initNav();
   observeCards();
   observeHeadings();
-  initNav();
-
-  // Close modal with Escape key
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeModal();
-  });
-
-  // Close overlay on click
-  document.getElementById('overlay').addEventListener('click', closeModal);
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
 });
