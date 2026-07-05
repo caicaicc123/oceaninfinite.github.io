@@ -1,8 +1,8 @@
 // ========== 音乐播放器 ==========
 (function() {
-      var playlist = [
-    { title: 'Summer\'s End', artist: 'At Dawn We Rage', src: 'public/music/At Dawn We Rage - Summer\'s End(2).mp3', cover: '' },
+        var playlist = [
     { title: 'hot house', artist: 'Unknown Artist', src: 'public/music/hot house.mp3', cover: '' },
+    { title: 'Summer\'s End', artist: 'At Dawn We Rage', src: 'public/music/At Dawn We Rage - Summer\'s End(2).mp3', cover: '' },
     { title: 'Lowride Cruiser', artist: 'Unknown Artist', src: 'public/music/Lowride Cruiser.mp3', cover: '' }
   ];
 
