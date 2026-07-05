@@ -1,0 +1,76 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>博客文章</title>
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body id="post-page">
+  <div class="color-bg color-bg-1"></div>
+  <div class="color-bg color-bg-2"></div>
+  <div class="color-bg color-bg-3"></div>
+  <div class="color-bg color-bg-4"></div>
+
+  <main class="page">
+    <div style="max-width:720px; margin: 0 auto; padding: 30px 20px;">
+      <a href="blog.html" class="back-link">← 返回博客</a>
+      <article id="postContent" class="post-article"></article>
+    </div>
+    <div style="height: 120px;"></div>
+  </main>
+
+  <!-- 底部导航栏 -->
+  <nav class="bottom-nav" id="bottomNav">
+    <a href="index.html" class="nav-item" data-page="home">
+      <span class="nav-cn">首页</span>
+      <span class="nav-en">Home</span>
+    </a>
+    <a href="blog.html" class="nav-item active" data-page="blog">
+      <span class="nav-cn">博客</span>
+      <span class="nav-en">Blog</span>
+    </a>
+    <a href="index.html#about" class="nav-item" data-page="about">
+      <span class="nav-cn">关于</span>
+      <span class="nav-en">About</span>
+    </a>
+    <a href="javascript:void(0);" class="nav-item theme-toggle" onclick="toggleTheme()">
+      <span class="nav-cn">🌓</span>
+      <span class="nav-en">Theme</span>
+    </a>
+  </nav>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="src/script/posts.js"></script>
+  <script src="src/script/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const params = new URLSearchParams(window.location.search);
+      const id = parseInt(params.get('id'));
+      const post = posts[id];
+      const content = document.getElementById('postContent');
+      
+      if (!post) {
+        content.innerHTML = '<p style="text-align:center;padding:100px 0;">文章不存在 😢<br><a href="blog.html">返回博客</a></p>';
+        return;
+      }
+
+      document.title = post.title + ' - 博客';
+      content.innerHTML = 
+        <h1 class="post-title"></h1>
+        <div class="post-meta">
+          <span></span>
+          <span class="post-tags-inline"></span>
+        </div>
+        <div class="post-body"></div>
+      ;
+    });
+  </script>
+</body>
+</html>
